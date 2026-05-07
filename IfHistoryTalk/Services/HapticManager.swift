@@ -5,7 +5,18 @@ import UIKit
 class HapticManager {
     static let shared = HapticManager()
     
-    private init() {}
+    // 햅틱 활성화 여부 (UserDefaults 저장)
+    var isEnabled: Bool {
+        get { UserDefaults.standard.bool(forKey: "HapticEnabled") || UserDefaults.standard.object(forKey: "HapticEnabled") == nil }
+        set { UserDefaults.standard.set(newValue, forKey: "HapticEnabled") }
+    }
+    
+    private init() {
+        // 기본값 설정 (처음 앱 설치 시 true)
+        if UserDefaults.standard.object(forKey: "HapticEnabled") == nil {
+            UserDefaults.standard.set(true, forKey: "HapticEnabled")
+        }
+    }
     
     /// 햅틱 피드백의 종류를 정의합니다.
     enum HapticType {
@@ -17,6 +28,9 @@ class HapticManager {
     
     /// 햅틱 피드백을 실행합니다.
     func play(_ type: HapticType) {
+        // 설정에서 비활성화된 경우 실행하지 않음
+        guard isEnabled else { return }
+        
         switch type {
         case .selection:
             let generator = UISelectionFeedbackGenerator()

@@ -62,4 +62,12 @@ class CommentManager: ObservableObject {
             print("❌ 로그: 댓글 상태 로드 실패 - \(error)")
         }
     }
+    
+    /// 모든 게시글의 댓글 상태 초기화
+    func resetAllStates() {
+        objectWillChange.send()
+        postStates.removeAll()
+        UserDefaults.standard.removeObject(forKey: storageKey)
+        print("🚩 로그: 모든 댓글 상태 초기화 완료")
+    }
 }

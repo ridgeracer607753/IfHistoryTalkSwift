@@ -46,6 +46,14 @@ struct CategorySelectionView: View {
             .padding(.horizontal, 30)
         }
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                NavigationLink(destination: SettingsView()) {
+                    Image(systemName: "gearshape.fill")
+                        .foregroundColor(.white)
+                }
+            }
+        }
     }
     
     /// 카테고리 버튼의 모양만 정의하는 뷰입니다.

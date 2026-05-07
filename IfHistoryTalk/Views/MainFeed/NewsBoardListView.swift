@@ -4,6 +4,7 @@ import SwiftUI
 /// 뉴스를 클릭했을 때 나타나는 중간 단계 화면으로, 게시글 리스트를 보여줍니다.
 struct NewsBoardListView: View {
     @ObservedObject private var manager = CommentManager.shared
+    @ObservedObject private var progressManager = NewsProgressManager.shared
     let posts: [BoardPost] // 게시글 목록을 주입받음
     
     var body: some View {
@@ -26,6 +27,8 @@ struct NewsBoardListView: View {
                     VStack(spacing: 1) { // 구분선 효과를 위한 간격 1
                         // 주입받은 게시글 목록 표시
                         ForEach(posts) { post in
+                            let isRead = progressManager.visitedPostIds.contains(post.id)
+                            
                             NavigationLink(destination: NewsDetailView(
                                 postId: post.id,
                                 title: post.detailTitle,
@@ -37,13 +40,14 @@ struct NewsBoardListView: View {
                             )) {
                                 boardRow(title: post.boardTitle, 
                                          commentCount: manager.getNextIndex(for: post.id), 
+                                         isRead: isRead,
                                          isPlaceholder: false)
                             }
                         }
                         
                         // 부족한 칸(최대 5칸 기준)을 빈 칸으로 채움
                         ForEach(0..<max(0, 5 - posts.count), id: \.self) { _ in
-                            boardRow(title: "", commentCount: 0, isPlaceholder: true)
+                            boardRow(title: "", commentCount: 0, isRead: false, isPlaceholder: true)
                         }
                     }
                     .background(Color.gray.opacity(0.2)) // 간격 사이로 보이는 구분선 색상
@@ -57,7 +61,7 @@ struct NewsBoardListView: View {
     }
     
     /// 게시판 한 줄 레이아웃
-    func boardRow(title: String, commentCount: Int, isPlaceholder: Bool) -> some View {
+    func boardRow(title: String, commentCount: Int, isRead: Bool, isPlaceholder: Bool) -> some View {
         HStack(spacing: 10) {
             if isPlaceholder {
                 Text("아직 작성된 글이 없습니다.")
@@ -67,14 +71,14 @@ struct NewsBoardListView: View {
                 // 제목
                 Text(title)
                     .font(.system(size: 15, weight: .medium))
-                    .foregroundColor(.white)
+                    .foregroundColor(isRead ? .white.opacity(0.4) : .white)
                     .lineLimit(1)
                 
                 // 댓글 수
                 if commentCount > 0 {
                     Text("(\(commentCount))")
                         .font(.system(size: 13, weight: .bold))
-                        .foregroundColor(.orange)
+                        .foregroundColor(.orange.opacity(isRead ? 0.5 : 1.0))
                 }
                 
                 Spacer()
