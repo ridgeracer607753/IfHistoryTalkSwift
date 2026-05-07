@@ -2,6 +2,7 @@ import SwiftUI
 
 /// [뉴스 상세 화면 - 화선지 테마 적용]
 struct NewsDetailView: View {
+    let postId: String
     let title: String
     let subTitle: String
     let content: String
@@ -65,7 +66,7 @@ struct NewsDetailView: View {
                     Spacer().frame(height: 10)
                     
                     // [4] 댓글 영역
-                    CommentArenaView(postId: "joseon_01")
+                    CommentArenaView(postId: postId)
                     
                     Spacer().frame(height: 50)
                 }
@@ -75,6 +76,9 @@ struct NewsDetailView: View {
             FullAdView(isAdWatched: $isAdWatched)
         }
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear {
+            print("🚩 로그: 뉴스 상세 화면 진입 완료 (\(title))")
+        }
     }
 }
 

@@ -27,6 +27,7 @@ struct NewsSelectionView: View {
                         // [수정] 조선 건국 뉴스 클릭 시 상세 화면으로 이동하도록 NavigationLink 연결
                         if newsName == "조선 건국 뉴스" {
                             NavigationLink(destination: NewsDetailView(
+                                postId: "joseon_01",
                                 title: "[속보] \"결국 성(姓)이 바뀌었다\"... 이성계, 수창궁에서 보위 등극",
                                 subTitle: "[정치] 474년 고려 왕조 마감... 새 나라 국호는 '조선' 유력",
                                 content: "오늘 오전, 이성계 장군이 공양왕으로부터 국새를 넘겨받고 수창궁에서 즉위식을 거행했습니다. 위화도 회군 이후 약 4년 만에 벌어진 전격적인 왕조 교체입니다.\n\n이성계 장군은 즉위 일성으로 \"민심을 받들어 도탄에 빠진 백성을 구하겠다\"고 천명했습니다. 한편, 끝까지 반대하던 정몽주 등 온건파 사대부들이 제거된 후 벌어진 이번 등극에 대해 개경 도성의 분위기는 폭풍전야와 같은 긴장감이 흐르고 있습니다.",
@@ -35,6 +36,9 @@ struct NewsSelectionView: View {
                             )) {
                                 newsItemRow(name: newsName, date: "서기 1392년 7월 17일")
                             }
+                            .simultaneousGesture(TapGesture().onEnded {
+                                print("🚩 로그: 조선 건국 뉴스 클릭됨 - 상세 페이지로 이동합니다.")
+                            })
                         } else {
                             // 다른 뉴스들은 일단 버튼 클릭 로그만 남김
                             Button(action: {
