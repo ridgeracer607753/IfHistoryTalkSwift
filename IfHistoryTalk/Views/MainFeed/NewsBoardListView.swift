@@ -14,7 +14,7 @@ struct NewsBoardListView: View {
             VStack(spacing: 0) {
                 // 상단 헤더
                 HStack {
-                    Text("역사 갤러리").font(.headline).foregroundColor(.white)
+                    Text("!!!").font(.headline).foregroundColor(.white)
                     Spacer()
                     Image(systemName: "line.3.horizontal.decrease.circle")
                         .foregroundColor(.gray)

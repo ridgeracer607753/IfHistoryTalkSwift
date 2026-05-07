@@ -112,6 +112,8 @@ struct NewsDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             print("🚩 로그: 뉴스 상세 화면 진입 완료 (\(title))")
+            // 게시글 읽음 처리
+            NewsProgressManager.shared.markAsVisited(postId: postId)
         }
     }
 }

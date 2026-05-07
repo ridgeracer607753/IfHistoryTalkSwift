@@ -17,27 +17,27 @@ struct CategorySelectionView: View {
                     .padding(.bottom, 20)
                 
                 // [삼국신문]
-                NavigationLink(destination: NewsSelectionView(eraTitle: "삼국신문", newsList: ["고구려뉴스", "신라뉴스", "백제뉴스"])) {
-                    categoryButton(title: "삼국신문", icon: "shield.fill", color: .red)
+                NavigationLink(destination: NewsSelectionView(eraTitle: "삼국 게시판", newsList: ["고구려뉴스", "신라뉴스", "백제뉴스"])) {
+                    categoryButton(title: "삼국 게시판", icon: "shield.fill", color: .red)
                 }
                 .simultaneousGesture(TapGesture().onEnded {
-                    print("🚩 로그: 삼국신문 클릭됨")
+                    print("🚩 로그: 삼국 게시판 클릭됨")
                 })
                 
                 // [고려신문]
-                NavigationLink(destination: NewsSelectionView(eraTitle: "고려신문", newsList: ["고려 건국 뉴스"])) {
-                    categoryButton(title: "고려신문", icon: "leaf.fill", color: .green)
+                NavigationLink(destination: NewsSelectionView(eraTitle: "고려 게시판", newsList: ["고려 건국 뉴스"])) {
+                    categoryButton(title: "고려 게시판", icon: "leaf.fill", color: .green)
                 }
                 .simultaneousGesture(TapGesture().onEnded {
-                    print("🚩 로그: 고려신문 클릭됨")
+                    print("🚩 로그: 고려 게시판 클릭됨")
                 })
                 
                 // [조선신문]
-                NavigationLink(destination: NewsSelectionView(eraTitle: "조선신문", newsList: ["조선 건국 뉴스"])) {
-                    categoryButton(title: "조선신문", icon: "scroll.fill", color: .blue)
+                NavigationLink(destination: NewsSelectionView(eraTitle: "조선 게시판", newsList: ["조선 건국 뉴스"])) {
+                    categoryButton(title: "조선 게시판", icon: "scroll.fill", color: .blue)
                 }
                 .simultaneousGesture(TapGesture().onEnded {
-                    print("🚩 로그: 조선신문 클릭됨")
+                    print("🚩 로그: 조선 게시판 클릭됨")
                 })
                 
                 Spacer()
