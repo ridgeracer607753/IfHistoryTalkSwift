@@ -25,8 +25,20 @@ struct CommentArenaView: View {
                 Text("조선찌라시 독자 반응 (\(visibleComments.count))")
                     .fontWeight(.bold)
                 
-                if visibleComments.count < allComments.count {
+                if visibleComments.count < allComments.count && isSimulating {
                     ProgressView().scaleEffect(0.7).padding(.leading, 5)
+                }
+                
+                Spacer()
+                
+                // 다시보기 버튼 (초기화용 - 테스트 편의성)
+                Button(action: {
+                    manager.updateState(for: postId, comments: [], nextIndex: 0)
+                    Task { await startLiveComments() }
+                }) {
+                    Image(systemName: "arrow.clockwise")
+                        .font(.system(size: 12))
+                        .foregroundColor(inkColor.opacity(0.4))
                 }
             }
             .font(.headline)
@@ -45,6 +57,9 @@ struct CommentArenaView: View {
                 }
             }
             .padding(.horizontal)
+            
+            // [댓글 입력창]
+            commentInputSection()
         }
         .onAppear {
             print("💬 로그: CommentArenaView가 화면에 나타남 (postId: \(postId))")
@@ -54,7 +69,6 @@ struct CommentArenaView: View {
             await startLiveComments()
         }
         .onChange(of: scenePhase) { oldPhase, newPhase in
-            print("💬 로그: ScenePhase 변경됨: \(oldPhase) -> \(newPhase)")
             if newPhase == .active {
                 Task {
                     await startLiveComments()
@@ -63,39 +77,91 @@ struct CommentArenaView: View {
         }
     }
     
+    @State private var userNickname = "익명유생"
+    @State private var userCommentText = ""
+    
+    private func commentInputSection() -> some View {
+        VStack(spacing: 10) {
+            HStack(spacing: 10) {
+                TextField("닉네임", text: $userNickname)
+                    .font(.system(size: 13, weight: .bold))
+                    .padding(8)
+                    .background(inkColor.opacity(0.05))
+                    .cornerRadius(8)
+                    .frame(width: 80)
+                
+                TextField("역사적 드립을 날려보시오...", text: $userCommentText)
+                    .font(.system(size: 14))
+                    .padding(8)
+                    .background(inkColor.opacity(0.05))
+                    .cornerRadius(8)
+                
+                Button(action: {
+                    submitComment()
+                }) {
+                    Image(systemName: "paperplane.fill")
+                        .foregroundColor(.white)
+                        .padding(10)
+                        .background(userCommentText.isEmpty ? Color.gray : Color.blue)
+                        .clipShape(Circle())
+                }
+                .disabled(userCommentText.isEmpty)
+            }
+            .padding(.horizontal)
+            .padding(.bottom, 20)
+        }
+    }
+    
+    private func submitComment() {
+        guard !userCommentText.isEmpty else { return }
+        
+        let newComment = HistoricalComment(
+            nickname: userNickname,
+            job: "독자",
+            content: userCommentText,
+            reaction: "선언"
+        )
+        
+        withAnimation(.spring()) {
+            manager.addUserComment(for: postId, comment: newComment)
+        }
+        
+        userCommentText = ""
+        HapticManager.shared.play(.success)
+        
+        // 키보드 내리기
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+    }
+    
     private func startLiveComments() async {
         let currentIndex = manager.getNextIndex(for: postId)
         guard !isSimulating, currentIndex < allComments.count else { return }
         
-        print("💬 로그: 실시간 댓글 시뮬레이션 시작 (시작 인덱스: \(currentIndex))")
         isSimulating = true
         
         for i in currentIndex..<allComments.count {
-            // 작업이 취소되었는지 확인
             if Task.isCancelled { 
-                print("💬 로그: 댓글 시뮬레이션 취소됨")
                 isSimulating = false
                 return 
             }
             
-            // 처음 들어왔을 때 이미 보여준 댓글이 있다면 지연 없이 표시
+            // 이미 불러온 댓글이 있는 상태에서 추가로 불러올 때만 지연
             if i > currentIndex {
-                let delay = Double.random(in: 0.3...0.8)
+                let delay = Double.random(in: 1.0...2.5) // 좀 더 현실적인 속도로 조정
                 try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
             }
             
-            // UI 업데이트는 메인 액터에서 수행
             await MainActor.run {
                 var currentVisible = manager.getVisibleComments(for: postId)
+                // 만약 유저가 단 댓글이 이미 있다면, 시뮬레이션 댓글을 그 사이에 끼워넣거나 끝에 붙임
+                // 여기서는 간단히 끝에 붙이되, index를 관리함
                 currentVisible.append(allComments[i])
                 manager.updateState(for: postId, comments: currentVisible, nextIndex: i + 1)
                 
-                print("💬 로그: 댓글 추가됨 (\(i + 1)/\(allComments.count))")
-                HapticManager.shared.play(.success)
+                HapticManager.shared.play(.selection)
             }
         }
         
-        print("💬 로그: 모든 댓글 노출 완료")
         isSimulating = false
     }
     
@@ -124,10 +190,13 @@ struct CommentArenaView: View {
             }
         }
         .padding(15)
-        .background(comment.isReply ? inkColor.opacity(0.02) : inkColor.opacity(0.05))
+        .background(comment.isReply ? inkColor.opacity(0.02) : (comment.job == "독자" ? Color.blue.opacity(0.05) : inkColor.opacity(0.05)))
         .cornerRadius(12)
-        .padding(.leading, comment.isReply ? 30 : 0) // 대댓글 들여쓰기
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(inkColor.opacity(0.1), lineWidth: 0.5))
+        .padding(.leading, comment.isReply ? 30 : 0)
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(comment.job == "독자" ? Color.blue.opacity(0.3) : inkColor.opacity(0.1), lineWidth: 0.5)
+        )
     }
     
     func reactionColor(_ reaction: String) -> Color {
