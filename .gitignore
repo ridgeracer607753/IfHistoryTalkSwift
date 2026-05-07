@@ -1,0 +1,39 @@
+# Xcode
+#
+# gitignore contributors: scroll down to GitHub and 완료(Finished) sections, then search for Xcode
+
+## User settings
+xcuserdata/
+
+## Root-level (screen screenshot shows this)
+DerivedData/
+
+## Build results
+build/
+*.hmap
+*.ipa
+*.playground.xcworkspace
+
+## Dependency directories
+## (Uncomment if using Swift Package Manager or CocoaPods)
+# .build/
+# Packages/
+# Package.resolved
+# Pods/
+# Podfile.lock
+
+## Miscellaneous
+.DS_Store
+*.swp
+*.lock
+profile
+derivedData/
+
+## Fastlane
+# fastlane/report.xml
+# fastlane/Preview.html
+# fastlane/screenshots/**/*.png
+# fastlane/test_output
+
+## Carthage
+# Carthage/Build/
