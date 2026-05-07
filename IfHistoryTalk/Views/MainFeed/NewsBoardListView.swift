@@ -4,15 +4,7 @@ import SwiftUI
 /// 뉴스를 클릭했을 때 나타나는 중간 단계 화면으로, 게시글 리스트를 보여줍니다.
 struct NewsBoardListView: View {
     @ObservedObject private var manager = CommentManager.shared
-    let postId: String
-    let mainTitle: String
-    
-    // 상세 페이지로 넘겨줄 데이터
-    let detailTitle: String
-    let subTitle: String
-    let content: String
-    let author: String
-    let date: String
+    let posts: [BoardPost] // 게시글 목록을 주입받음
     
     var body: some View {
         ZStack {
@@ -32,20 +24,25 @@ struct NewsBoardListView: View {
                 
                 ScrollView {
                     VStack(spacing: 1) { // 구분선 효과를 위한 간격 1
-                        // [1] 최상단 게시글 (실제 뉴스)
-                        NavigationLink(destination: NewsDetailView(
-                            postId: postId,
-                            title: detailTitle,
-                            subTitle: subTitle,
-                            content: content,
-                            author: author,
-                            date: date
-                        )) {
-                            boardRow(title: mainTitle, commentCount: manager.getNextIndex(for: postId), isPlaceholder: false)
+                        // 주입받은 게시글 목록 표시
+                        ForEach(posts) { post in
+                            NavigationLink(destination: NewsDetailView(
+                                postId: post.id,
+                                title: post.detailTitle,
+                                content: post.content,
+                                nickname: post.nickname,
+                                level: post.level,
+                                posterComment: post.posterComment,
+                                date: post.date
+                            )) {
+                                boardRow(title: post.boardTitle, 
+                                         commentCount: manager.getNextIndex(for: post.id), 
+                                         isPlaceholder: false)
+                            }
                         }
                         
-                        // [2-5] 나머지 비어있는 칸 (4개)
-                        ForEach(0..<4, id: \.self) { _ in
+                        // 부족한 칸(최대 5칸 기준)을 빈 칸으로 채움
+                        ForEach(0..<max(0, 5 - posts.count), id: \.self) { _ in
                             boardRow(title: "", commentCount: 0, isPlaceholder: true)
                         }
                     }

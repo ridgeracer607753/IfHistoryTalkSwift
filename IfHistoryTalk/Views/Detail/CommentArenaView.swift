@@ -80,7 +80,7 @@ struct CommentArenaView: View {
             
             // 처음 들어왔을 때 이미 보여준 댓글이 있다면 지연 없이 표시
             if i > currentIndex {
-                let delay = Double.random(in: 1.0...2.5)
+                let delay = Double.random(in: 0.3...0.8)
                 try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
             }
             
@@ -100,22 +100,33 @@ struct CommentArenaView: View {
     }
     
     private func commentRow(_ comment: HistoricalComment) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text(comment.nickname).font(.subheadline).fontWeight(.bold).foregroundColor(inkColor)
-                Text(comment.job).font(.system(size: 11)).foregroundColor(inkColor.opacity(0.6))
-                Spacer()
-                Text(comment.reaction)
-                    .font(.system(size: 10, weight: .bold))
-                    .padding(.horizontal, 6).padding(.vertical, 2)
-                    .background(reactionColor(comment.reaction).opacity(0.8))
-                    .foregroundColor(.white).cornerRadius(4)
+        HStack(alignment: .top, spacing: 10) {
+            // 대댓글 아이콘
+            if comment.isReply {
+                Image(systemName: "arrow.turn.down.right")
+                    .font(.system(size: 12))
+                    .foregroundColor(inkColor.opacity(0.3))
+                    .padding(.top, 5)
             }
-            Text(comment.content).font(.system(size: 14)).lineSpacing(4).foregroundColor(inkColor.opacity(0.85))
+            
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Text(comment.nickname).font(.subheadline).fontWeight(.bold).foregroundColor(inkColor)
+                    Text(comment.job).font(.system(size: 11)).foregroundColor(inkColor.opacity(0.6))
+                    Spacer()
+                    Text(comment.reaction)
+                        .font(.system(size: 10, weight: .bold))
+                        .padding(.horizontal, 6).padding(.vertical, 2)
+                        .background(reactionColor(comment.reaction).opacity(0.8))
+                        .foregroundColor(.white).cornerRadius(4)
+                }
+                Text(comment.content).font(.system(size: 14)).lineSpacing(4).foregroundColor(inkColor.opacity(0.85))
+            }
         }
         .padding(15)
-        .background(inkColor.opacity(0.05))
+        .background(comment.isReply ? inkColor.opacity(0.02) : inkColor.opacity(0.05))
         .cornerRadius(12)
+        .padding(.leading, comment.isReply ? 30 : 0) // 대댓글 들여쓰기
         .overlay(RoundedRectangle(cornerRadius: 12).stroke(inkColor.opacity(0.1), lineWidth: 0.5))
     }
     

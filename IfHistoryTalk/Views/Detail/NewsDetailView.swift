@@ -4,9 +4,10 @@ import SwiftUI
 struct NewsDetailView: View {
     let postId: String
     let title: String
-    let subTitle: String
     let content: String
-    let author: String
+    let nickname: String
+    let level: Int
+    let posterComment: String
     let date: String
     
     @State private var isShowingAd = false
@@ -22,18 +23,51 @@ struct NewsDetailView: View {
             
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    // [1] 헤드라인 영역
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text(title).font(.system(size: 28, weight: .black, design: .serif)).foregroundColor(inkColor)
-                        Text(subTitle).font(.headline).foregroundColor(pointColor)
-                        HStack { Text(author); Text("|"); Text(date) }.font(.caption).foregroundColor(inkColor.opacity(0.6))
+                    // [1] 게시글 상단 (제목 및 작성자 정보)
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text(title)
+                            .font(.system(size: 20, weight: .bold))
+                            .foregroundColor(inkColor)
+                        
+                        HStack(spacing: 6) {
+                            Text("[레벨:\(level)]")
+                                .foregroundColor(.orange)
+                                .fontWeight(.bold)
+                            Text(nickname)
+                                .fontWeight(.medium)
+                            Text("·")
+                            Text(date)
+                            Spacer()
+                        }
+                        .font(.system(size: 13))
+                        .foregroundColor(inkColor.opacity(0.7))
                     }
                     .padding(.top, 20).padding(.horizontal)
                     
-                    Rectangle().frame(height: 2).foregroundColor(inkColor.opacity(0.1)).padding(.horizontal)
+                    Divider().padding(.horizontal)
                     
-                    // [2] 기사 본문 영역
-                    Text(content).font(.system(size: 19, design: .serif)).lineSpacing(12).foregroundColor(inkColor.opacity(0.9)).padding(.horizontal)
+                    // [2] 뉴스 기사 본문 영역
+                    Text(content)
+                        .font(.system(size: 17))
+                        .lineSpacing(8)
+                        .foregroundColor(inkColor.opacity(0.9))
+                        .padding(.horizontal)
+                    
+                    // [3] 유저 드립 영역 (본문 하단)
+                    VStack(alignment: .leading, spacing: 15) {
+                        Text("--------------------------------------------------")
+                            .foregroundColor(.gray.opacity(0.3))
+                        
+                        Text(posterComment)
+                            .font(.system(size: 16, weight: .medium))
+                            .foregroundColor(inkColor)
+                        
+                        Text("ㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋ")
+                            .font(.system(size: 14))
+                            .foregroundColor(.gray)
+                    }
+                    .padding(.horizontal)
+                    .padding(.top, 20)
                     
                     // [광고 버튼]
                     if !isAdWatched {
