@@ -4,9 +4,14 @@ import SwiftUI
 /// 선택한 시대(삼국, 고려, 조선)에 속한 구체적인 뉴스 목록을 보여줍니다.
 struct NewsSelectionView: View {
     let eraTitle: String    // 선택한 시대 제목
-    let newsList: [String]  // 해당 시대의 뉴스 목록
+    @State private var dynamicNewsList: [String] // 동적으로 변하는 뉴스 목록
     
     @ObservedObject private var progressManager = NewsProgressManager.shared
+    
+    init(eraTitle: String, newsList: [String]) {
+        self.eraTitle = eraTitle
+        self._dynamicNewsList = State(initialValue: newsList)
+    }
     
     var body: some View {
         ZStack {
@@ -24,14 +29,18 @@ struct NewsSelectionView: View {
                         .padding(.top, 30)
                         .padding(.bottom, 10)
                     
-                    // 뉴스 목록 버튼들
-                    ForEach(newsList, id: \.self) { newsName in
+                    // 뉴스 목록 버튼들 (애니메이션 적용)
+                    ForEach(dynamicNewsList, id: \.self) { newsName in
                         let boardData = getBoardData(for: newsName)
                         let isAllVisited = progressManager.isAllVisited(postIds: boardData.posts.map { $0.id })
                         
                         NavigationLink(destination: NewsBoardListView(posts: boardData.posts)) {
                             NewsQuizRow(boardData: boardData, isAllVisited: isAllVisited)
                         }
+                        .transition(.asymmetric(
+                            insertion: .scale(scale: 0.8).combined(with: .move(edge: .top)).combined(with: .opacity),
+                            removal: .opacity
+                        ))
                     }
                     
                     Spacer()
@@ -40,11 +49,45 @@ struct NewsSelectionView: View {
             }
         }
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear {
+            checkAndAddNewEras()
+        }
+    }
+    
+    /// 특정 조건 충족 시 새로운 시대(뉴스)를 목록에 추가합니다.
+    private func checkAndAddNewEras() {
+        // 조선 게시판이고, 조선 건국 뉴스를 다 읽었다면
+        if eraTitle == "조선 게시판" {
+            let foundingPosts = getBoardData(for: "조선 건국 뉴스").posts
+            if progressManager.isAllVisited(postIds: foundingPosts.map { $0.id }) {
+                // 이미 해금된 상태라면, 해금 애니메이션(약 1.5초)이 끝난 후에 새로운 버튼을 등장시킴
+                if !dynamicNewsList.contains("제1차 왕자의 난 뉴스") {
+                    // 2.0초 지연 후 새로운 시대 등장 (해금 효과와 겹치지 않게)
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                        withAnimation(.spring(response: 0.8, dampingFraction: 0.5, blendDuration: 1.0)) {
+                            dynamicNewsList.insert("제1차 왕자의 난 뉴스", at: 0)
+                        }
+                        
+                        // 새로운 사건 등장 햅틱 (약간 강하게)
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                            HapticManager.shared.play(.success)
+                        }
+                    }
+                }
+            }
+        }
     }
     
     /// 각 뉴스 항목에 맞는 데이터(게시글 목록, 공개될 제목, 날짜)를 반환합니다.
     private func getBoardData(for name: String) -> (posts: [BoardPost], revealedTitle: String, date: String?) {
         switch name {
+        case "제1차 왕자의 난 뉴스":
+            let posts = [
+                BoardPost(id: "prince_01", boardTitle: "[특보] 방원, 군사 일으켜 정도전·남은 일파 숙청", detailTitle: "[특보] 불타는 개경... 이방원, '정사지변' 전격 단행", content: "오늘 밤, 정안군 이방원이 사병을 동원해 남은의 첩실 집을 습격했습니다. 그곳에 모여있던 정도전, 남은 등 세자 방석의 지지 세력들이 모두 제거되었습니다.", nickname: "개경목격자", level: 15, posterComment: "와 진짜 터졌네... 방원 형님 무섭다", date: "방금 전"),
+                BoardPost(id: "prince_02", boardTitle: "세자 방석이랑 방번이도 죽었다는데 실화냐??", detailTitle: "세자 방석이랑 방번이도 죽었다는데 실화냐??", content: "방금 들어온 소식인데, 이방원이 자기 배다른 동생들인 세자 방석이랑 방번이도 살려두지 않았대요. 조선 왕실 잔혹사 시작인가요...", nickname: "한양정치판", level: 8, posterComment: "동생들까지... 이건 좀 심한데", date: "10분 전")
+            ]
+            return (posts, "제1차 왕자의난", "서기 1398년 8월 26일")
+
         case "조선 건국 뉴스":
             let posts = [
                 BoardPost(id: "joseon_01", boardTitle: "[속보] 이성계 장군, 수창궁에서 즉위... 조선 건국", detailTitle: "[속보] \"결국 성(姓)이 바뀌었다\"... 이성계, 수창궁에서 보위 등극", content: "오늘 오전, 이성계 장군이 공양왕으로부터 국새를 넘겨받고 수창궁에서 즉위식을 거행했습니다. 위화도 회군 이후 약 4년 만에 벌어진 전격적인 왕조 교체입니다.", nickname: "개경핵인싸", level: 6, posterComment: "어 이거 저번에 있었던 일 아냐?", date: "2시간 전"),
