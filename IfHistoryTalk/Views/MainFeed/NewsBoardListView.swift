@@ -1,0 +1,101 @@
+import SwiftUI
+
+/// [게시판 목록 화면]
+/// 뉴스를 클릭했을 때 나타나는 중간 단계 화면으로, 게시글 리스트를 보여줍니다.
+struct NewsBoardListView: View {
+    @ObservedObject private var manager = CommentManager.shared
+    let postId: String
+    let mainTitle: String
+    
+    // 상세 페이지로 넘겨줄 데이터
+    let detailTitle: String
+    let subTitle: String
+    let content: String
+    let author: String
+    let date: String
+    
+    var body: some View {
+        ZStack {
+            // 배경색
+            Color(red: 0.05, green: 0.07, blue: 0.12).ignoresSafeArea()
+            
+            VStack(spacing: 0) {
+                // 상단 헤더
+                HStack {
+                    Text("역사 갤러리").font(.headline).foregroundColor(.white)
+                    Spacer()
+                    Image(systemName: "line.3.horizontal.decrease.circle")
+                        .foregroundColor(.gray)
+                }
+                .padding()
+                .background(Color.white.opacity(0.05))
+                
+                ScrollView {
+                    VStack(spacing: 1) { // 구분선 효과를 위한 간격 1
+                        // [1] 최상단 게시글 (실제 뉴스)
+                        NavigationLink(destination: NewsDetailView(
+                            postId: postId,
+                            title: detailTitle,
+                            subTitle: subTitle,
+                            content: content,
+                            author: author,
+                            date: date
+                        )) {
+                            boardRow(title: mainTitle, commentCount: manager.getNextIndex(for: postId), isPlaceholder: false)
+                        }
+                        
+                        // [2-5] 나머지 비어있는 칸 (4개)
+                        ForEach(0..<4, id: \.self) { _ in
+                            boardRow(title: "", commentCount: 0, isPlaceholder: true)
+                        }
+                    }
+                    .background(Color.gray.opacity(0.2)) // 간격 사이로 보이는 구분선 색상
+                }
+                
+                Spacer()
+            }
+        }
+        .navigationTitle("목록")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+    
+    /// 게시판 한 줄 레이아웃
+    func boardRow(title: String, commentCount: Int, isPlaceholder: Bool) -> some View {
+        HStack(spacing: 10) {
+            if isPlaceholder {
+                Text("아직 작성된 글이 없습니다.")
+                    .font(.system(size: 14))
+                    .foregroundColor(.gray.opacity(0.3))
+            } else {
+                // 제목
+                Text(title)
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundColor(.white)
+                    .lineLimit(1)
+                
+                // 댓글 수
+                if commentCount > 0 {
+                    Text("(\(commentCount))")
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundColor(.orange)
+                }
+                
+                Spacer()
+                
+                // 조회수/날짜 대신 심플하게 처리
+                Text("오늘")
+                    .font(.system(size: 11))
+                    .foregroundColor(.gray.opacity(0.5))
+                
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 10))
+                    .foregroundColor(.gray.opacity(0.3))
+            }
+            
+            if isPlaceholder { Spacer() }
+        }
+        .padding(.vertical, 18)
+        .padding(.horizontal, 20)
+        .background(Color(red: 0.05, green: 0.07, blue: 0.12))
+    }
+}

@@ -24,28 +24,32 @@ struct NewsSelectionView: View {
                     
                     // 뉴스 목록 버튼들
                     ForEach(newsList, id: \.self) { newsName in
-                        // [수정] 조선 건국 뉴스 클릭 시 상세 화면으로 이동하도록 NavigationLink 연결
                         if newsName == "조선 건국 뉴스" {
-                            NavigationLink(destination: NewsDetailView(
+                            NavigationLink(destination: NewsBoardListView(
                                 postId: "joseon_01",
-                                title: "[속보] \"결국 성(姓)이 바뀌었다\"... 이성계, 수창궁에서 보위 등극",
+                                mainTitle: "[속보] 이성계 장군, 수창궁에서 즉위... 조선 건국",
+                                detailTitle: "[속보] \"결국 성(姓)이 바뀌었다\"... 이성계, 수창궁에서 보위 등극",
                                 subTitle: "[정치] 474년 고려 왕조 마감... 새 나라 국호는 '조선' 유력",
-                                content: "오늘 오전, 이성계 장군이 공양왕으로부터 국새를 넘겨받고 수창궁에서 즉위식을 거행했습니다. 위화도 회군 이후 약 4년 만에 벌어진 전격적인 왕조 교체입니다.\n\n이성계 장군은 즉위 일성으로 \"민심을 받들어 도탄에 빠진 백성을 구하겠다\"고 천명했습니다. 한편, 끝까지 반대하던 정몽주 등 온건파 사대부들이 제거된 후 벌어진 이번 등극에 대해 개경 도성의 분위기는 폭풍전야와 같은 긴장감이 흐르고 있습니다.",
+                                content: "오늘 오전, 이성계 장군이 공양왕으로부터 국새를 넘겨받고 수창궁에서 즉위식을 거행했습니다. 위화도 회군 이후 약 4년 만에 벌어진 전격적인 왕조 교체입니다.",
                                 author: "개경 취재팀",
                                 date: "1392-07-17"
                             )) {
-                                newsItemRow(name: newsName, date: "서기 1392년 7월 17일")
+                                newsItemRow(name: "????????", date: "서기 1392년 7월 17일")
                             }
                             .simultaneousGesture(TapGesture().onEnded {
-                                print("🚩 로그: 조선 건국 뉴스 클릭됨 - 상세 페이지로 이동합니다.")
+                                print("🚩 로그: 조선 건국 뉴스 클릭됨 - 게시판 리스트로 이동합니다.")
                             })
                         } else {
-                            // 다른 뉴스들은 일단 버튼 클릭 로그만 남김
-                            Button(action: {
-                                print("🚩 로그: \(newsName) 선택됨")
-                                HapticManager.shared.play(.selection)
-                            }) {
-                                newsItemRow(name: newsName, date: newsName == "고려 건국 뉴스" ? "서기 918년 6월 15일" : nil)
+                            NavigationLink(destination: NewsBoardListView(
+                                postId: "goryeo_01",
+                                mainTitle: "[특보] 왕건, 국호 '고려' 선포 및 즉위",
+                                detailTitle: "[특보] 송악의 용, 새 시대를 열다",
+                                subTitle: "[정치] 궁예 축출... 왕건, 보위에 오르다",
+                                content: "궁예의 실정으로 도탄에 빠졌던 민심이 왕건 장군을 향했습니다. 새로운 나라 '고려'의 탄생입니다.",
+                                author: "송악 취재팀",
+                                date: "0918-06-15"
+                            )) {
+                                newsItemRow(name: "????????", date: newsName == "고려 건국 뉴스" ? "서기 918년 6월 15일" : nil)
                             }
                         }
                     }
@@ -60,18 +64,21 @@ struct NewsSelectionView: View {
     
     /// 뉴스 항목 한 줄의 모양을 정의합니다.
     func newsItemRow(name: String, date: String?) -> some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 5) {
-                Text(name)
-                    .fontWeight(.bold)
-                    .font(.headline)
-                
-                if let date = date {
-                    Text(date)
-                        .font(.caption)
-                        .foregroundColor(.orange.opacity(0.8))
-                }
+        HStack(spacing: 15) {
+            // [앞] 날짜 표시
+            if let date = date {
+                Text(date)
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundColor(.orange.opacity(0.9))
+                    .frame(width: 130, alignment: .leading)
             }
+            
+            // [뒤] 제목(????) 표시
+            Text(name)
+                .fontWeight(.bold)
+                .font(.system(size: 16))
+                .foregroundColor(.white)
+            
             Spacer()
             Image(systemName: "chevron.right")
                 .font(.caption2)
