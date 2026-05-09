@@ -15,7 +15,15 @@ class NewsProgressManager: ObservableObject {
         }
     }
     
+    // 이미 해금 애니메이션이 보여진 제목 목록
+    @Published var revealedTitles: Set<String> = [] {
+        didSet {
+            saveRevealedState()
+        }
+    }
+    
     private let storageKey = "VisitedPostIds"
+    private let revealedKey = "RevealedTitles"
     
     private init() {
         loadProgress()
@@ -29,10 +37,25 @@ class NewsProgressManager: ObservableObject {
         }
     }
     
+    /// 특정 제목이 이미 해금 애니메이션을 거쳤는지 확인
+    func isAlreadyRevealed(title: String) -> Bool {
+        return revealedTitles.contains(title)
+    }
+    
+    /// 특정 제목을 해금 완료 상태로 표시
+    func markAsRevealed(title: String) {
+        if !revealedTitles.contains(title) {
+            revealedTitles.insert(title)
+            print("🚩 로그: 제목 \(title) 해금 처리됨")
+        }
+    }
+    
     /// 모든 읽음 기록 및 진행 데이터 초기화
     func resetProgress() {
         visitedPostIds.removeAll()
+        revealedTitles.removeAll()
         UserDefaults.standard.removeObject(forKey: storageKey)
+        UserDefaults.standard.removeObject(forKey: revealedKey)
         
         // 댓글 진행 상태도 함께 초기화
         CommentManager.shared.resetAllStates()
@@ -51,9 +74,17 @@ class NewsProgressManager: ObservableObject {
         UserDefaults.standard.set(array, forKey: storageKey)
     }
     
+    private func saveRevealedState() {
+        let array = Array(revealedTitles)
+        UserDefaults.standard.set(array, forKey: revealedKey)
+    }
+    
     private func loadProgress() {
         if let array = UserDefaults.standard.stringArray(forKey: storageKey) {
             visitedPostIds = Set(array)
+        }
+        if let revealedArray = UserDefaults.standard.stringArray(forKey: revealedKey) {
+            revealedTitles = Set(revealedArray)
         }
     }
 }

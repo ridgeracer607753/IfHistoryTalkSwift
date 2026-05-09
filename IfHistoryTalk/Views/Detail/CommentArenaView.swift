@@ -147,7 +147,8 @@ struct CommentArenaView: View {
             
             // 이미 불러온 댓글이 있는 상태에서 추가로 불러올 때만 지연
             if i > currentIndex {
-                let delay = Double.random(in: 1.0...2.5) // 좀 더 현실적인 속도로 조정
+//                let delay = Double.random(in: 1.0...2.5) // 좀 더 현실적인 속도로 조정
+                let delay = 0.5
                 try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
             }
             

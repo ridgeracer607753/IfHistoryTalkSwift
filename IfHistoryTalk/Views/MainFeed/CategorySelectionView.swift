@@ -16,29 +16,14 @@ struct CategorySelectionView: View {
                     .foregroundColor(.white)
                     .padding(.bottom, 20)
                 
-                // [삼국신문]
-                NavigationLink(destination: NewsSelectionView(eraTitle: "삼국 게시판", newsList: ["고구려뉴스", "신라뉴스", "백제뉴스"])) {
-                    categoryButton(title: "삼국 게시판", icon: "shield.fill", color: .red)
+                ForEach(Era.allCases) { era in
+                    NavigationLink(destination: NewsSelectionView(era: era)) {
+                        categoryButton(for: era)
+                    }
+                    .simultaneousGesture(TapGesture().onEnded {
+                        print("🚩 로그: \(era.boardTitle) 클릭됨")
+                    })
                 }
-                .simultaneousGesture(TapGesture().onEnded {
-                    print("🚩 로그: 삼국 게시판 클릭됨")
-                })
-                
-                // [고려신문]
-                NavigationLink(destination: NewsSelectionView(eraTitle: "고려 게시판", newsList: ["고려 건국 뉴스"])) {
-                    categoryButton(title: "고려 게시판", icon: "leaf.fill", color: .green)
-                }
-                .simultaneousGesture(TapGesture().onEnded {
-                    print("🚩 로그: 고려 게시판 클릭됨")
-                })
-                
-                // [조선신문]
-                NavigationLink(destination: NewsSelectionView(eraTitle: "조선 게시판", newsList: ["조선 건국 뉴스"])) {
-                    categoryButton(title: "조선 게시판", icon: "scroll.fill", color: .blue)
-                }
-                .simultaneousGesture(TapGesture().onEnded {
-                    print("🚩 로그: 조선 게시판 클릭됨")
-                })
                 
                 Spacer()
                     .frame(height: 50)
@@ -57,10 +42,12 @@ struct CategorySelectionView: View {
     }
     
     /// 카테고리 버튼의 모양만 정의하는 뷰입니다.
-    func categoryButton(title: String, icon: String, color: Color) -> some View {
-        HStack {
-            Image(systemName: icon)
-            Text(title)
+    func categoryButton(for era: Era) -> some View {
+        let config = getEraConfig(for: era)
+        
+        return HStack {
+            Image(systemName: config.icon)
+            Text(era.boardTitle)
                 .fontWeight(.bold)
             Spacer()
             Image(systemName: "chevron.right")
@@ -73,15 +60,20 @@ struct CategorySelectionView: View {
         .frame(maxWidth: .infinity)
         .background(
             RoundedRectangle(cornerRadius: 20)
-                .fill(color.opacity(0.15))
+                .fill(config.color.opacity(0.15))
                 .overlay(
                     RoundedRectangle(cornerRadius: 20)
-                        .stroke(color.opacity(0.5), lineWidth: 1)
+                        .stroke(config.color.opacity(0.5), lineWidth: 1)
                 )
         )
-        // 버튼 자체의 햅틱을 별도 관리
-        .onAppear {
-            print("뷰 로드 완료: \(title) 버튼 준비됨")
+    }
+    
+    /// 시대별 아이콘과 색상을 반환합니다.
+    private func getEraConfig(for era: Era) -> (icon: String, color: Color) {
+        switch era {
+        case .threeKingdoms: return ("shield.fill", .red)
+        case .goryeo: return ("leaf.fill", .green)
+        case .joseon: return ("scroll.fill", .blue)
         }
     }
 }
