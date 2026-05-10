@@ -9,11 +9,26 @@ class NewsViewModel: ObservableObject {
     // @Published: 이 데이터들이 변경되면 화면이 자동으로 새로고침됩니다.
     @Published var newsPosts: [NewsPost] = []
     @Published var isLoading: Bool = false
+    @Published var errorMessage: String? = nil
     
     /// 뉴스 데이터를 불러오는 함수입니다.
     func loadNews() async {
+        print("🔄 [NewsViewModel] 뉴스 로드 시작...")
         isLoading = true
-        // 여기에 데이터를 불러오는 로직이 들어갑니다.
+        errorMessage = nil
+        
+        do {
+            let fetchedNews = try await FirebaseService.shared.fetchNews()
+            if fetchedNews.isEmpty {
+                print("ℹ️ [NewsViewModel] 가져온 뉴스가 없습니다.")
+            }
+            self.newsPosts = fetchedNews
+            print("📈 [NewsViewModel] \(newsPosts.count)개의 뉴스 로드됨")
+        } catch {
+            self.errorMessage = error.localizedDescription
+            print("⚠️ [NewsViewModel] 로드 중 에러: \(error.localizedDescription)")
+        }
+        
         isLoading = false
     }
 }

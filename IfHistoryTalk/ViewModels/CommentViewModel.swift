@@ -16,6 +16,10 @@ class CommentViewModel: ObservableObject {
     
     /// 해당 게시글의 댓글을 불러오는 함수입니다.
     func loadComments() async {
-        // 여기에 데이터를 불러오는 로직이 들어갑니다.
+        do {
+            self.comments = try await FirebaseService.shared.fetchComments(for: postId)
+        } catch {
+            print("Error loading comments: \(error)")
+        }
     }
 }
